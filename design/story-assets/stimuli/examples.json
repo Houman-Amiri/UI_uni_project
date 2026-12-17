@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "language": "fa",
+  "status": "concept-only; requires specialist and child testing before use",
+  "examples": [
+    {
+      "id": "shadow-easy-rocket",
+      "mission": "شکارچی سایه‌ها",
+      "level": "آسان",
+      "target": "rocket-silhouette.png",
+      "choices": [
+        "rocket.png",
+        "telescope.png",
+        "satellite.png"
+      ],
+      "correct": "rocket.png"
+    },
+    {
+      "id": "shadow-hard-rocket",
+      "mission": "شکارچی سایه‌ها",
+      "level": "دشوار",
+      "target": "rocket-silhouette.png",
+      "choices": [
+        "rocket.png",
+        "rocket-variant-wide.png",
+        "rocket-variant-round.png"
+      ],
+      "correct": "rocket.png"
+    },
+    {
+      "id": "assembly-easy-rocket",
+      "mission": "معمار شکل‌ها",
+      "level": "آسان",
+      "target": "rocket-incomplete.png",
+      "choices": [
+        "telescope-piece.png",
+        "rocket-piece.png",
+        "satellite-piece.png"
+      ],
+      "correct": "rocket-piece.png"
+    },
+    {
+      "id": "assembly-hard-rocket",
+      "mission": "معمار شکل‌ها",
+      "level": "دشوار",
+      "target": "rocket-incomplete.png",
+      "choices": [
+        "rocket-piece-rotated-90.png",
+        "rocket-piece.png",
+        "rocket-piece-rotated-180.png"
+      ],
+      "correct": "rocket-piece.png"
+    },
+    {
+      "id": "rotation-easy-shuttle",
+      "mission": "چرخش‌بان کیهانی",
+      "level": "آسان",
+      "target": "shuttle.png",
+      "choices": [
+        "shuttle-rotated-90.png",
+        "rocket.png",
+        "satellite.png"
+      ],
+      "correct": "shuttle-rotated-90.png"
+    },
+    {
+      "id": "rotation-hard-shuttle",
+      "mission": "چرخش‌بان کیهانی",
+      "level": "دشوار",
+      "target": "shuttle-silhouette.png",
+      "choices": [
+        "rocket-rotated-45.png",
+        "shuttle-rotated-90.png",
+        "satellite-rotated-45.png"
+      ],
+      "correct": "shuttle-rotated-90.png"
+    },
+    {
+      "id": "shadow-easy-telescope",
+      "mission": "شکارچی سایه‌ها",
+      "level": "آسان",
+      "target": "telescope-silhouette.png",
+      "choices": [
+        "rocket.png",
+        "telescope.png",
+        "satellite.png"
+      ],
+      "correct": "telescope.png",
+      "page": "49-shadowzar-shadow-easy-telescope"
+    },
+    {
+      "id": "shadow-easy-satellite",
+      "mission": "شکارچی سایه‌ها",
+      "level": "آسان",
+      "target": "satellite-silhouette.png",
+      "choices": [
+        "satellite.png",
+        "rocket.png",
+        "telescope.png"
+      ],
+      "correct": "satellite.png",
+      "page": "50-shadowzar-shadow-easy-satellite"
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "01": {
+    "neutral": {
+      "file": "01-neutral.png",
+      "source": "01-neutral-transparent.png"
+    },
+    "happy": {
+      "file": "01-happy.png",
+      "source": "01-happy-transparent.png"
+    },
+    "sad": {
+      "file": "01-sad.png",
+      "source": "01-sad-transparent.png"
+    },
+    "angry": {
+      "file": "01-angry.png",
+      "source": "01-angry-transparent.png"
+    },
+    "surprised": {
+      "file": "01-surprised.png",
+      "source": "01-surprised-transparent.png"
+    }
+  },
+  "02": {
+    "neutral": {
+      "file": "02-neutral.png",
+      "source": "02-neutral-transparent.png"
+    },
+    "happy": {
+      "file": "02-happy.png",
+      "source": "02-happy-transparent.png"
+    },
+    "sad": {
+      "file": "02-sad.png",
+      "source": "02-sad-transparent.png"
+    },
+    "angry": {
+      "file": "02-angry.png",
+      "source": "02-angry-transparent.png"
+    },
+    "surprised": {
+      "file": "02-surprised.png",
+      "source": "02-surprised-transparent.png"
+    }
+  },
+  "03": {
+    "neutral": {
+      "file": "03-neutral.png",
+      "source": "03-clean-transparent.png"
+    },
+    "happy": {
+      "file": "03-happy.png",
+      "source": "03-happy-transparent.png"
+    },
+    "sad": {
+      "file": "03-sad.png",
+      "source": "03-sad-transparent.png"
+    },
+    "angry": {
+      "file": "03-angry.png",
+      "source": "03-angry-transparent.png"
+    },
+    "surprised": {
+      "file": "03-surprised.png",
+      "source": "03-surprised-transparent.png"
+    }
+  },
+  "04": {
+    "neutral": {
+      "file": "04-neutral.png",
+      "source": "04-neutral-transparent.png"
+    },
+    "happy": {
+      "file": "04-happy.png",
+      "source": "04-happy-transparent.png"
+    },
+    "sad": {
+      "file": "04-sad.png",
+      "source": "04-sad-transparent.png"
+    },
+    "angry": {
+      "file": "04-angry.png",
+      "source": "04-angry-transparent.png"
+    },
+    "surprised": {
+      "file": "04-surprised.png",
+      "source": "04-surprised-transparent.png"
+    }
+  },
+  "05": {
+    "neutral": {
+      "file": "05-neutral.png",
+      "source": "05-clean-transparent.png"
+    },
+    "happy": {
+      "file": "05-happy.png",
+      "source": "05-happy-transparent.png"
+    },
+    "sad": {
+      "file": "05-sad.png",
+      "source": "05-sad-transparent.png"
+    },
+    "angry": {
+      "file": "05-angry.png",
+      "source": "05-angry-transparent.png"
+    },
+    "surprised": {
+      "file": "05-surprised.png",
+      "source": "05-surprised-transparent.png"
+    }
+  },
+  "06": {
+    "neutral": {
+      "file": "06-neutral.png",
+      "source": "06-neutral-transparent.png"
+    },
+    "happy": {
+      "file": "06-happy.png",
+      "source": "06-happy-transparent.png"
+    },
+    "sad": {
+      "file": "06-sad.png",
+      "source": "06-sad-transparent.png"
+    },
+    "angry": {
+      "file": "06-angry.png",
+      "source": "06-angry-transparent.png"
+    },
+    "surprised": {
+      "file": "06-surprised.png",
+      "source": "06-surprised-transparent.png"
+    }
+  }
+}
