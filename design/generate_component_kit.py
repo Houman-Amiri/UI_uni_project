@@ -113,9 +113,8 @@ for i, ((label, icon), (state, fill, line)) in enumerate(zip(nav_items, nav_stat
     s += f'<path d="{paths[icon]}" transform="translate({x+164} {y+32})" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
     s += text(x+77,y+36,label,20,'#fff')
     s += text(x+100,564,state,15,'#e4efff',weight=400)
-    if state == 'انتخاب‌شده': s += check(x+18,y+32,'#fff')
     s += '</g>'
-s += text(640,635,'انتخاب با علامت تیک و فوکوس با قاب بیرونی مشخص می‌شود.',19,'#fff',weight=400)
+s += text(640,635,'انتخاب با رنگ و قاب و فوکوس با قاب بیرونی مشخص می‌شود.',19,'#fff',weight=400)
 s += text(640,665,'چیدمان نمونه است؛ وضعیت‌ها و برچسب‌های واقعی باید در هر صفحه بررسی شوند.',17,'#d2def8',weight=400)
 svg = f'<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" lang="fa"><title>کارت و ناوبری</title><defs><style>{fonts}</style></defs><g id="card-navigation-sheet">{s}</g></svg>'
 (out/'02-cards-navigation.svg').write_text(svg, encoding='utf8')

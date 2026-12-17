@@ -51,7 +51,7 @@ for path in pages:
         surface = next(e for e in chip if e.tag == f'{svg_ns}rect')
         image = next((e for e in chip if e.tag == f'{svg_ns}image'), None)
         if image is not None:
-            assert float(image.get('y')) == float(surface.get('y')) + 12
+            assert float(image.get('y')) == float(surface.get('y')) + 10
     if int(path.name[:2]) <= 11:
         png = root / 'exports' / (path.stem + '.png')
         with png.open('rb') as f:
@@ -80,7 +80,8 @@ for path in pages:
             assert float(label.get('y')) == label_baselines[target.get('id')], (path, target.get('id'))
             assert any(e.tag == f'{svg_ns}image' for e in target), path
             if target.get('data-selected') == 'true':
-                assert any(e.tag == f'{svg_ns}g' for e in target), (path, 'missing selection check')
+                assert surface.get('fill') == '#285365', (path, 'missing selected background')
+                assert not any(e.tag == f'{svg_ns}g' for e in target), (path, 'unexpected selection check')
             boxes.append(box)
         for i, box in enumerate(boxes):
             for other in boxes[i+1:]:

@@ -38,3 +38,24 @@ for page in sorted((root/'pages').glob('*.svg')):
             assert value.endswith('\u200f'), (page,value)
 assert count
 print(f'{count} button labels centered; shaped text/icon gap at least {minimum:.1f}px. RTL punctuation marks present.')
+
+# Center chip labels and compare shaped text with the reserved icon box.
+chip_count=0; chip_gap=float('inf')
+for page in sorted((root/'pages').glob('*.svg')):
+    tree=ET.parse(page)
+    for chip in tree.iter(ns+'g'):
+        if chip.get('data-component')!='chip':
+            continue
+        surface=next(e for e in chip if e.tag==ns+'rect')
+        label=next(e for e in chip if e.tag==ns+'text')
+        x,y,w=(float(surface.get(k)) for k in ('x','y','width'))
+        assert float(label.get('x'))==x+w/2 and label.get('text-anchor')=='middle', (page,label.text)
+        offset={'دوست رنگ‌نوایی':25,'سیاره رنگ‌نوا':25,'فضانورد کوچولو':24.5}.get(label.text,24)
+        assert float(label.get('y'))==y+offset, (page,label.text)
+        buf=hb.Buffer();buf.add_str(label.text);buf.guess_segment_properties();hb.shape(font,buf)
+        width=sum(pos.x_advance for pos in buf.glyph_positions)*float(label.get('font-size'))/face.upem
+        gap=(x+w-33)-(x+w/2+width/2)
+        assert gap>=8, (page,label.text,round(gap,2))
+        chip_gap=min(chip_gap,gap);chip_count+=1
+assert chip_count
+print(f'{chip_count} chip labels centered; shaped text/icon gap at least {chip_gap:.1f}px.')

@@ -25,7 +25,7 @@ def resident(emotion,x,y,w,h,person="01"):
     return f'<image href="../story-assets/residents/normalized/{person}-{emotion}.png" x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="xMidYMid meet"/>'
 
 def top(title,subtitle=''):
-    out=f'<g id="header">{iconbtn(60,20,"back")}{chip(145,28,160,"سیاره رنگ‌نوا","star")}{text(1040,53,"کهکشان ذهن من",26,"#fff1bf","Lalezar")}{ico("spark",1190,25,32,"#ffdc6a")}</g>'
+    out=f'<g id="header">{iconbtn(60,20,"back")}{chip(145,28,168,"سیاره رنگ‌نوا","star")}{text(1040,53,"کهکشان ذهن من",26,"#fff1bf","Lalezar")}{ico("spark",1190,25,32,"#ffdc6a")}</g>'
     if title:
         out+=text(640,115,title,37,'#fff3c8','Lalezar')
         if subtitle:out+=text(640,149,subtitle,18,'#edf5ff')
