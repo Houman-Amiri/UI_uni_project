@@ -6,7 +6,7 @@ from itertools import count
 group_ids = count(1)
 root=Path(__file__).resolve().parent
 text_metrics = json.loads((root/'text-metrics.json').read_text(encoding='utf8'))
-fonts=''.join(f"@font-face{{font-family:{family};src:url(data:font/ttf;base64,{base64.b64encode((root/'fonts'/filename).read_bytes()).decode()}) format('truetype');font-weight:{weight}}}" for family,filename,weight in [('Lalezar','Lalezar-Regular.ttf',400),('Vazirmatn','Vazirmatn-Regular.ttf',400),('Vazirmatn','Vazirmatn-Bold.ttf',700)])
+fonts=''.join(f"@font-face{{font-family:{family};src:url(data:font/woff2;base64,{base64.b64encode((root/'fonts'/'woff2'/filename).read_bytes()).decode()}) format('woff2');font-weight:{weight}}}" for family,filename,weight in [('Lalezar','Lalezar-Regular.woff2',400),('Vazirmatn','Vazirmatn-Regular.woff2',400),('Vazirmatn','Vazirmatn-Bold.woff2',700)])
 icons={
 'home':'M3 11 12 3l9 8v9h-6v-6H9v6H3z','back':'M4 12h16M13 5l7 7-7 7','play':'M8 4v16l12-8z','star':'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z','settings':'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z','shirt':'M8 4l4 2 4-2 5 4-3 4-2-1v9H8v-9l-2 1-3-4z','map':'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15','user':'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0','sound':'M4 9h4l5-4v14l-5-4H4z M16 9a5 5 0 0 1 0 6 M19 6a9 9 0 0 1 0 12','pause':'M8 5v14M16 5v14','check':'M4 12l5 5L20 6','lock':'M6 10h12v11H6z M9 10V7a3 3 0 0 1 6 0v3','help':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.4-1.5 2.5 M12 17h.01','refresh':'M20 7v5h-5 M4 17v-5h5 M5 9a7 7 0 0 1 12-3l3 6 M19 15a7 7 0 0 1-12 3l-3-6','music':'M9 18V5l10-2v13 M9 8l10-2 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0','close':'M5 5l14 14M19 5L5 19','spark':'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z'}
 def rect(x,y,w,h,fill,rx=20,stroke='none',sw=0,extra=''):return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" {extra}/>'
@@ -16,6 +16,10 @@ def text(x,y,s,size=24,color='#f7f6ff',font='Vazirmatn',weight=400,anchor='middl
   key = f'{font}|{weight}|{size}|{s}'
   x -= text_metrics[key] / 2
   anchor = 'middle'
+ # A trailing RTL mark binds sentence punctuation to the end of the RTL run,
+ # without changing the stored wording or replacing editable text with paths.
+ if s.endswith(('.', '!', '?', '؟', '…')):
+  s += '\u200f'
  return f'<text x="{x}" y="{y}" fill="{color}" font-family="{font}" font-size="{size}" font-weight="{weight}" text-anchor="{anchor}" direction="rtl" unicode-bidi="plaintext" {extra}>{html.escape(s)}</text>'
 def ico(name,x,y,size=28,color='#ffffff',sw=2):
  art = {'home':'home','map':'map','settings':'settings','star':'star','shirt':'shirt'}
@@ -30,9 +34,14 @@ def btn(x,y,w,label,icon='play',kind='gold'):
   fg = '#35254c'
  else:
   surface = rect(x,y+4,w,64,shadow,19)+rect(x,y,w,64,fill,19,line,2)
- return f'<g id="button-{icon}-{next(group_ids)}" data-component="button">{surface}{text(x+(w-52)/2,y+41,label,21,fg,weight=700)}{ico(icon,x+w-44,y+18,28,fg)}</g>'
+ label_y=y+(38 if kind=='gold' else 37)
+ icon_y=y+(20 if kind=='gold' else 18)
+ return f'<g id="button-{icon}-{next(group_ids)}" data-component="button">{surface}{text(x+w/2,label_y,label,21,fg,weight=700)}{ico(icon,x+w-44,icon_y,28,fg)}</g>'
 def iconbtn(x,y,ic):return rect(x,y+4,58,58,'#111a4e',18)+rect(x,y,58,58,'url(#blue)',18,'#9be2ff',2)+ico(ic,x+15,y+15,28)
-def chip(x,y,w,label,ic='star'):return rect(x,y,w,42,'#14254f',21,'#6a8bba',1.5)+ico(ic,x+w-33,y+9,22,'#ffdb70')+text(x+(w-44)/2,y+28,label,16,'#fff',weight=700)
+def chip(x,y,w,label,ic='star'):
+ # Optical baselines account for the distinct Persian ascenders/descenders.
+ baseline={'دوست رنگ‌نوایی':25, 'سیاره رنگ‌نوا':25, 'فضانورد کوچولو':24.5}.get(label,24)
+ return f'<g id="chip-{next(group_ids)}" data-component="chip">'+rect(x,y,w,42,'#14254f',21,'#6a8bba',1.5)+ico(ic,x+w-33,y+10,22,'#ffdb70')+text(x+w/2,y+baseline,label,16,'#fff',weight=700)+'</g>'
 def choice_card(x,y,w,h,content,card_id,rx=22):
  # Shared normal-state card from the component kit; content stays independently editable.
  return (f'<g id="{card_id}" data-component="choice-card" data-state="normal">'
@@ -60,12 +69,13 @@ def nav(active):
   selected=label==active
   out+=f'<g id="nav-item-{ic}" data-component="navigation-target" data-selected="{str(selected).lower()}">'
   out+=rect(x,643,120,56,'#285365' if selected else 'none',17,'#9bf4dc' if selected else 'none',1.5 if selected else 0)
-  if selected:out+=ico('check',x+4,664,14,'#fff',2.5)
-  out+=ico(ic,x+89,659,23,'#ffdb72' if selected else '#c6d9fa')+text(x+49,679,label,16,'#fff' if selected else '#d3dffa',weight=700)+'</g>'
+  # Baselines are optically adjusted for Persian glyph ascenders/descenders.
+  baseline={'home':676,'map':676,'shirt':676,'settings':674}[ic]
+  out+=ico(ic,x+89,659,23,'#ffdb72' if selected else '#c6d9fa')+text(x+49,baseline,label,16,'#fff' if selected else '#d3dffa',weight=700)+'</g>'
  return f'<g id="bottom-navigation">{out}</g>'
 def common(title=None,sub=None,active=None):
  s='<image href="../assets/galaxy.png" x="0" y="0" width="1280" height="720" preserveAspectRatio="xMidYMid slice"/><rect width="1280" height="720" fill="#0c1032" opacity=".59"/>'
- s+=f'<g id="header">{ico("spark",1193,27,34,"#ffdc6a")}{text(1175,54,"کهکشان ذهن من",28,"#fff1bf","Lalezar",anchor="end")}{chip(150,27,125,"۱۲ ستاره")}{iconbtn(70,20,"back")}</g>'
+ s+=f'<g id="header">{ico("spark",1193,27,34,"#ffdc6a")}{text(1175,54,"کهکشان ذهن من",28,"#fff1bf","Lalezar",anchor="end")}{chip(150,27,140,"۱۲ ستاره")}{iconbtn(70,20,"back")}</g>'
  if title:s+=text(1168,128,title,39,'#fff2c4','Lalezar',anchor='end')+text(1168,160,sub or '',18,'#d2def8',anchor='end')
  if active:s+=nav(active)
  return s

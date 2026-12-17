@@ -42,8 +42,16 @@ for path in pages:
         surface = next(e for e in group if e.tag in (f'{svg_ns}rect', f'{svg_ns}image'))
         width, height = float(surface.get('width')), float(surface.get('height'))
         assert width >= 64 and height >= 64, (path, label.text, width, height)
-        center = float(surface.get('x')) + (width - 52) / 2
+        center = float(surface.get('x')) + width / 2
         assert float(label.get('x')) == center and label.get('text-anchor') == 'middle', (path, label.text)
+    for label in tree.iter(f'{svg_ns}text'):
+        value = label.text or ''
+        assert not value.endswith(('.', '!', '?', '؟', '…')), (path, value)
+    for chip in (e for e in tree.iter(f'{svg_ns}g') if e.get('data-component') == 'chip'):
+        surface = next(e for e in chip if e.tag == f'{svg_ns}rect')
+        image = next((e for e in chip if e.tag == f'{svg_ns}image'), None)
+        if image is not None:
+            assert float(image.get('y')) == float(surface.get('y')) + 10
     if int(path.name[:2]) <= 11:
         png = root / 'exports' / (path.stem + '.png')
         with png.open('rb') as f:
@@ -66,10 +74,14 @@ for path in pages:
             surface = next(e for e in target if e.tag == f'{svg_ns}rect')
             box = tuple(float(surface.get(k)) for k in ('x', 'y', 'width', 'height'))
             assert box[2:] == (120, 56), (path, box)
-            assert any(e.tag == f'{svg_ns}text' for e in target), path
+            label = next(e for e in target if e.tag == f'{svg_ns}text')
+            label_baselines = {'nav-item-home': 676, 'nav-item-map': 676,
+                               'nav-item-shirt': 676, 'nav-item-settings': 674}
+            assert float(label.get('y')) == label_baselines[target.get('id')], (path, target.get('id'))
             assert any(e.tag == f'{svg_ns}image' for e in target), path
             if target.get('data-selected') == 'true':
-                assert any(e.tag == f'{svg_ns}g' for e in target), (path, 'missing selection check')
+                assert surface.get('fill') == '#285365', (path, 'missing selected background')
+                assert not any(e.tag == f'{svg_ns}g' for e in target), (path, 'unexpected selection check')
             boxes.append(box)
         for i, box in enumerate(boxes):
             for other in boxes[i+1:]:
@@ -164,7 +176,7 @@ assert len(examples)==6 and {e['resident'] for e in examples} == {f'{i:02d}' for
 for index, example in enumerate(examples):
     page=root/'pages'/f'{37+index:02d}-rangnava-story-example-{index+1:02d}.svg'
     tree=ET.parse(page)
-    assert all(any(e.text == line for e in tree.iter(f'{svg_ns}text')) for line in example['lines'])
+    assert all(any((e.text or '').rstrip('\u200f') == line for e in tree.iter(f'{svg_ns}text')) for line in example['lines'])
     assert any(e.get('data-source') == f"../story-assets/residents/normalized/{example['resident']}-neutral.png" for e in tree.iter(f'{svg_ns}image'))
     cards=[e for e in tree.iter(f'{svg_ns}g') if e.get('data-component') == 'choice-card']
     assert len(cards)==4

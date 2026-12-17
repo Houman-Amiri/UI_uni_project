@@ -13,6 +13,8 @@ fonts = ''.join(
                                   ('Vazirmatn','Vazirmatn-Regular.woff2',400),
                                   ('Vazirmatn','Vazirmatn-Bold.woff2',700)])
 def text(x, y, label, size=20, color='#fff', family='Vazirmatn', weight=700):
+    if label.endswith(('.', '!', '?', '؟', '…')):
+        label += '\u200f'
     return f'<text x="{x}" y="{y}" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="{family}" font-size="{size}" font-weight="{weight}" fill="{color}">{html.escape(label)}</text>'
 def rect(x,y,w,h,fill,stroke,sw=2,rx=18):
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>'
@@ -38,7 +40,7 @@ for i,(label,primary,outline,ink,secondary,line,fg) in enumerate(states):
         if i==2: s += rect(x-5,y-5,210,74,'none','#fff1bf',3,24)
         s += rect(x,y+5,200,64,'#101831','#101831')
         s += rect(x,y,200,64,fill,stroke)
-        s += text(x+79,y+40,'ادامه',21,color)+arrow(x+160,y+22,color)+'</g>'
+        s += text(x+100,y+36,'ادامه',21,color)+arrow(x+160,y+22,color)+'</g>'
     y=425
     s += f'<g id="icon-button-{i+1}" data-state="{label}">'
     if i==2:s+=rect(x+64,y-5,74,74,'none','#fff1bf',3,24)
@@ -109,11 +111,10 @@ for i, ((label, icon), (state, fill, line)) in enumerate(zip(nav_items, nav_stat
     if state == 'فوکوس': s += rect(x-5,y-5,210,74,'none','#fff1bf',3,23)
     s += rect(x,y,200,64,fill,line,2,18)
     s += f'<path d="{paths[icon]}" transform="translate({x+164} {y+32})" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
-    s += text(x+77,y+39,label,20,'#fff')
+    s += text(x+77,y+36,label,20,'#fff')
     s += text(x+100,564,state,15,'#e4efff',weight=400)
-    if state == 'انتخاب‌شده': s += check(x+18,y+32,'#fff')
     s += '</g>'
-s += text(640,635,'انتخاب با علامت تیک و فوکوس با قاب بیرونی مشخص می‌شود.',19,'#fff',weight=400)
+s += text(640,635,'انتخاب با رنگ و قاب و فوکوس با قاب بیرونی مشخص می‌شود.',19,'#fff',weight=400)
 s += text(640,665,'چیدمان نمونه است؛ وضعیت‌ها و برچسب‌های واقعی باید در هر صفحه بررسی شوند.',17,'#d2def8',weight=400)
 svg = f'<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" lang="fa"><title>کارت و ناوبری</title><defs><style>{fonts}</style></defs><g id="card-navigation-sheet">{s}</g></svg>'
 (out/'02-cards-navigation.svg').write_text(svg, encoding='utf8')
@@ -140,7 +141,7 @@ for i,(state,fill,line,toggle_fill) in enumerate(control_states):
     if state == 'فوکوس': s += rect(x-5,y-5,210,74,'none','#fff1bf',3,24)
     s += rect(x,y,200,64,fill,line)
     s += f'<path d="{paths["map"]}" transform="translate({x+164} {y+32})" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
-    s += text(x+77,y+40,'نقشه',21,'#fff')+'</g>'
+    s += text(x+77,y+36,'نقشه',21,'#fff')+'</g>'
     # Toggle has an explicit word and an independent 96x56 visual target.
     y=294; tx=x+52
     s += f'<g id="toggle-state-{i+1}" data-state="{state}">'

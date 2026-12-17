@@ -14,7 +14,7 @@ def bg(opacity=.58,scene='shadowzar-observatory.png'):
     return f'<g id="background"><image href="../story-assets/scenes/{scene}" width="1280" height="720" preserveAspectRatio="xMidYMid slice"/>{shade}</g>'
 
 def top(title,subtitle=''):
-    out=f'<g id="header">{iconbtn(60,20,"back")}{chip(145,28,160,"سیاره سایه‌زار","star")}{text(1040,53,"کهکشان ذهن من",26,"#fff1bf","Lalezar")}{ico("spark",1190,25,32,"#ffdc6a")}</g>'
+    out=f'<g id="header">{iconbtn(60,20,"back")}{chip(145,28,168,"سیاره سایه‌زار","star")}{text(1040,53,"کهکشان ذهن من",26,"#fff1bf","Lalezar")}{ico("spark",1190,25,32,"#ffdc6a")}</g>'
     if title:out+=text(640,115,title,37,'#fff3c8','Lalezar')
     if subtitle:out+=text(640,149,subtitle,18,'#edf5ff')
     return out
