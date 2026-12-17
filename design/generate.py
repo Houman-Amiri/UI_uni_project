@@ -1,17 +1,36 @@
 from pathlib import Path
-import base64, html
+import base64, html, json
+from itertools import count
+
+# Reusable groups need unique IDs so they never shadow gradient definitions.
+group_ids = count(1)
 root=Path(__file__).resolve().parent
+text_metrics = json.loads((root/'text-metrics.json').read_text(encoding='utf8'))
 fonts=''.join(f"@font-face{{font-family:{family};src:url(data:font/ttf;base64,{base64.b64encode((root/'fonts'/filename).read_bytes()).decode()}) format('truetype');font-weight:{weight}}}" for family,filename,weight in [('Lalezar','Lalezar-Regular.ttf',400),('Vazirmatn','Vazirmatn-Regular.ttf',400),('Vazirmatn','Vazirmatn-Bold.ttf',700)])
 icons={
 'home':'M3 11 12 3l9 8v9h-6v-6H9v6H3z','back':'M4 12h16M13 5l7 7-7 7','play':'M8 4v16l12-8z','star':'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z','settings':'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z','shirt':'M8 4l4 2 4-2 5 4-3 4-2-1v9H8v-9l-2 1-3-4z','map':'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15','user':'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0','sound':'M4 9h4l5-4v14l-5-4H4z M16 9a5 5 0 0 1 0 6 M19 6a9 9 0 0 1 0 12','pause':'M8 5v14M16 5v14','check':'M4 12l5 5L20 6','lock':'M6 10h12v11H6z M9 10V7a3 3 0 0 1 6 0v3','help':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.4-1.5 2.5 M12 17h.01','refresh':'M20 7v5h-5 M4 17v-5h5 M5 9a7 7 0 0 1 12-3l3 6 M19 15a7 7 0 0 1-12 3l-3-6','music':'M9 18V5l10-2v13 M9 8l10-2 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0','close':'M5 5l14 14M19 5L5 19','spark':'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z'}
 def rect(x,y,w,h,fill,rx=20,stroke='none',sw=0,extra=''):return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" {extra}/>'
 def text(x,y,s,size=24,color='#f7f6ff',font='Vazirmatn',weight=400,anchor='middle',extra=''):
+ # Center anchoring is independent of text direction in SVG renderers.
+ if anchor == 'end':
+  key = f'{font}|{weight}|{size}|{s}'
+  x -= text_metrics[key] / 2
+  anchor = 'middle'
  return f'<text x="{x}" y="{y}" fill="{color}" font-family="{font}" font-size="{size}" font-weight="{weight}" text-anchor="{anchor}" direction="rtl" unicode-bidi="plaintext" {extra}>{html.escape(s)}</text>'
-def ico(name,x,y,size=28,color='#ffffff',sw=2):return f'<g transform="translate({x} {y}) scale({size/24})" fill="none" stroke="{color}" stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round"><path d="{icons[name]}"/></g>'
-def panel(x,y,w,h):return f'<g id="panel">{rect(x,y+8,w,h,"#080f31",28)}{rect(x,y,w,h,"url(#panel)",28,"#7289c8",2)}{rect(x+6,y+6,w-12,h-12,"none",23,"#ffffff",1)}</g>'
+def ico(name,x,y,size=28,color='#ffffff',sw=2):
+ art = {'home':'home','map':'map','settings':'settings','star':'star','shirt':'shirt'}
+ if name in art:
+  return f'<image href="../assets/{art[name]}-child-cutout.png" x="{x}" y="{y}" width="{size}" height="{size}" preserveAspectRatio="xMidYMid meet"/>'
+ return f'<g transform="translate({x} {y}) scale({size/24})" fill="none" stroke="{color}" stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round"><path d="{icons[name]}"/></g>'
+def panel(x,y,w,h):return f'<g id="panel-{next(group_ids)}" data-component="panel">{rect(x,y+8,w,h,"#080f31",28)}{rect(x,y,w,h,"url(#panel)",28,"#7289c8",2)}{rect(x+6,y+6,w-12,h-12,"none",23,"#ffffff",1)}</g>'
 def btn(x,y,w,label,icon='play',kind='gold'):
  colors={'gold':('url(#gold)','#ffe8a4','#8a4f23','#35254c'),'blue':('url(#blue)','#a1e6ff','#142b82','#ffffff'),'purple':('url(#purple)','#d3b8ff','#2b1d7b','#ffffff'),'dark':('#283c70','#86ace7','#101b4c','#ffffff')};fill,line,shadow,fg=colors[kind]
- return f'<g id="button-{icon}">{rect(x,y+6,w,60,shadow,19)}{rect(x,y,w,60,fill,19,line,2)}{text(x+w/2-10,y+39,label,21,fg,weight=700)}{ico(icon,x+w-44,y+16,28,fg)}</g>'
+ if kind == 'gold':
+  surface = f'<image href="../assets/button-child-cutout.png" x="{x}" y="{y}" width="{w}" height="66" preserveAspectRatio="none"/>'
+  fg = '#35254c'
+ else:
+  surface = rect(x,y+6,w,60,shadow,19)+rect(x,y,w,60,fill,19,line,2)
+ return f'<g id="button-{icon}-{next(group_ids)}" data-component="button">{surface}{text(x+w/2-10,y+39,label,21,fg,weight=700)}{ico(icon,x+w-44,y+16,28,fg)}</g>'
 def iconbtn(x,y,ic):return rect(x,y+4,58,58,'#111a4e',18)+rect(x,y,58,58,'url(#blue)',18,'#9be2ff',2)+ico(ic,x+15,y+15,28)
 def chip(x,y,w,label,ic='star'):return rect(x,y,w,42,'#14254f',21,'#6a8bba',1.5)+ico(ic,x+w-33,y+9,22,'#ffdb70')+text(x+(w-20)/2,y+28,label,16,'#fff',weight=700)
 def planet(cx,cy,r,c1,c2):return f'<g><circle cx="{cx}" cy="{cy}" r="{r+8}" fill="#70d5ff" opacity=".08"/><circle cx="{cx}" cy="{cy}" r="{r}" fill="{c1}" stroke="{c2}" stroke-width="3"/><ellipse cx="{cx}" cy="{cy}" rx="{r*1.35}" ry="{r*.34}" fill="none" stroke="{c2}" stroke-width="6" transform="rotate(-18 {cx} {cy})"/><circle cx="{cx-r*.28}" cy="{cy-r*.28}" r="{r*.13}" fill="#ffffff" opacity=".35"/></g>'
@@ -53,13 +72,13 @@ s+=card(185,200,400,375,'آرام','برای شروع و تمرین','star','#65
 make('04-difficulty',s)
 # task
 s=common('ستاره‌یاب','به تصویر نگاه کن و جواب درست رو انتخاب کن.','نقشه')+panel(90,195,1100,400)
-s+=text(640,253,'کدوم یکی شبیه ستاره است؟',30,'#fff','Lalezar')+chip(925,215,175,'مرحله ۲ از ۶','star')
+s+=text(640,253,'کدوم یکی شبیه ستاره است؟',30,'#fff','Lalezar')+chip(885,215,175,'مرحله ۲ از ۶','star')
 for x,ic,col in [(350,'spark','#944fbb'),(575,'star','#e4a940'),(800,'help','#367fc6')]:
  s+=rect(x,305,150,145,'#101944',25,'#7596d0',2)+rect(x+8,313,134,129,'#2b4278',20,'#6589c7',1)+ico(ic,x+43,339,64,col,1.8)
-s+=text(640,508,'با دقت نگاه کن؛ می‌تونی دوباره امتحان کنی.',19,'#d6e7ff')+btn(520,527,240,'راهنمایی','help','dark')+iconbtn(1090,209,'pause')
+s+=text(640,492,'با دقت نگاه کن؛ می‌تونی دوباره امتحان کنی.',19,'#d6e7ff')+btn(520,512,240,'راهنمایی','help','dark')+iconbtn(1090,209,'pause')
 make('05-gameplay',s)
 # Pause
-a=s+rect(0,0,1280,720,'#070d28',0,extra='opacity=".72"')+panel(385,170,510,365)+ico('pause',608,204,64,'#ffdc73')+text(640,318,'بازی مکث شد',39,'#fff2c4','Lalezar')+text(640,354,'هر وقت آماده بودی، ادامه بده.',19,'#d5e3fa')+btn(515,385,250,'ادامه بازی','play','gold')+btn(515,465,250,'بازگشت به نقشه','map','dark')
+a=s+rect(0,0,1280,720,'#070d28',0,extra='opacity=".72"')+panel(385,170,510,385)+ico('pause',608,204,64,'#ffdc73')+text(640,318,'بازی مکث شد',39,'#fff2c4','Lalezar')+text(640,354,'هر وقت آماده بودی، ادامه بده.',19,'#d5e3fa')+btn(515,385,250,'ادامه بازی','play','gold')+btn(515,465,250,'بازگشت به نقشه','map','dark')
 make('06-pause',a)
 # result
 s=common('پایان مأموریت','تو یک ماجراجویی دیگه رو تموم کردی!','نقشه')+panel(285,186,710,410)
@@ -69,9 +88,9 @@ make('07-reward',s)
 # wardrobe
 s=common('کمد فضایی','لباس دلخواهت رو برای سفر انتخاب کن.','کمد')+panel(90,190,435,410)+panel(550,190,640,410)
 s+='<image href="../assets/astronaut-cutout.png" x="170" y="198" width="275" height="350" preserveAspectRatio="xMidYMid meet"/>'+chip(190,548,230,'فضانورد کوچولو','star')+text(1125,245,'وسایل من',28,'#fff2c4','Lalezar',anchor='end')
-for x,y,ic,label in [(974,275,'star','تاج'),(795,275,'spark','نشان'),(616,275,'shirt','لباس'),(974,414,'user','کلاه'),(795,414,'map','کوله'),(616,414,'help','وسیله')]:
- s+=rect(x,y,145,117,'#202e64',19,'#819cda',2)+ico(ic,x+52,y+20,40,'#ffe17b')+text(x+72,y+100,label,16,'#eaf4ff',weight=700)
-s+=btn(795,530,310,'ذخیره انتخاب','check','gold');make('08-wardrobe',s)
+for x,y,ic,label in [(974,270,'star','تاج'),(795,270,'spark','نشان'),(616,270,'shirt','لباس'),(974,385,'user','کلاه'),(795,385,'map','کوله'),(616,385,'help','وسیله')]:
+ s+=rect(x,y,145,100,'#202e64',19,'#819cda',2)+f'<image href="../assets/{ {"تاج":"crown","نشان":"star","لباس":"shirt","کلاه":"helmet","کوله":"backpack","وسیله":"star"}[label]}-child-cutout.png" x="{x+44}" y="{y+4}" width="56" height="62" preserveAspectRatio="xMidYMid meet"/>'+text(x+72,y+83,label,16,'#eaf4ff',weight=700)
+s+=btn(795,520,310,'ذخیره انتخاب','check','gold');make('08-wardrobe',s)
 # settings
 s=common('تنظیمات','بازی رو همون‌طور که دوست داری تنظیم کن.','تنظیمات')+panel(245,190,790,405)
 for y,ic,label,desc in [(222,'music','موسیقی','موسیقی پس‌زمینه'),(312,'sound','صداها','صداهای بازی'),(402,'sound','بلندی صدا','کم یا زیاد کن')]:
@@ -82,13 +101,13 @@ s+=btn(400,508,225,'بازنشانی','refresh','dark')+btn(655,508,225,'انج�
 # creators
 s=common('سازندگان بازی','آدم‌هایی که با هم این سفر رو ساختند.','خانه')
 for x,name in [(665,'دکتر محسن دادجو'),(245,'زهرا محمدپور')]:
- s+=panel(x,195,370,155)+rect(x+242,217,102,108,'#3d4d84',22,'#a5bdf6',2)+ico('user',x+271,242,45,'#d4e5ff')+text(x+218,258,name,24,'#fff2c4','Lalezar',anchor='end')+text(x+218,293,'همراه بازی',16,'#dce9ff',anchor='end')
+ s+=panel(x,195,370,155)+rect(x+242,217,102,108,'#3d4d84',22,'#a5bdf6',2)+ico('user',x+271,242,45,'#d4e5ff')+text(x+121,258,name,24,'#fff2c4','Lalezar')+text(x+121,293,'همراه بازی',16,'#dce9ff')
 for i,name in enumerate(['حنانه هنربر','زهرا حسن زاده','لیلا احمدی','فایزه علیزاده','محمدیاسین عباسی','سید هادی موسوی']):
- col=i%3;row=i//3;x=810-col*280;y=390+row*77;s+=rect(x,y,250,61,'#223662',18,'#7694ce',1.5)+ico('star',x+205,y+19,24,'#ffda6e')+text(x+185,y+40,name,18,'#fff',weight=700,anchor='end')
+ col=i%3;row=i//3;x=810-col*280;y=390+row*77;s+=rect(x,y,250,61,'#223662',18,'#7694ce',1.5)+ico('star',x+205,y+19,24,'#ffda6e')+text(x+105,y+40,name,18,'#fff',weight=700)
 make('10-creators',s)
 # guide
 s=common('راهنمای سفر','فقط چند قدم ساده تا شروع بازی!','خانه')+panel(210,190,860,405)
 for i,(ic,txt) in enumerate([('map','از نقشه یک سیاره انتخاب کن.'),('play','مأموریت رو انتخاب کن و بازی رو شروع کن.'),('star','جواب رو انتخاب کن؛ می‌تونی دوباره امتحان کنی.'),('pause','هر وقت خواستی بازی رو مکث کن.')]):
  y=215+i*78;s+=rect(240,y,800,62,'#243a6b',18,'#7191c9',1)+ico(ic,978,y+17,28,'#ffe17b')+text(955,y+41,txt,19,'#fff',anchor='end')+text(278,y+41,str(i+1).translate(str.maketrans('0123456789','۰۱۲۳۴۵۶۷۸۹')),22,'#9eeeff',weight=700)
 make('11-guide',s)
-print('Generated',len(list((root/'pages').glob('*.svg'))),'pages')
+print('Generated 11 base SVG screens')
