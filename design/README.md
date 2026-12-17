@@ -35,3 +35,7 @@ python3 design/check_component_contrast.py
 شش ماکاپ سطح معمولی با یک چهرهٔ پیشنهادی برای هر ساکن در صفحه‌های `43` تا `48` قرار دارند. تصاویر و کلید پاسخ پیشنهادی نیازمند بازبینی تخصصی‌اند؛ این فایل‌ها بازی اجرایی نیستند.
 
 دو نمونهٔ آسان دیگر تطبیق سایه در `49-shadowzar-shadow-easy-telescope.svg` و `50-shadowzar-shadow-easy-satellite.svg` قرار دارند. هدف، ترتیب گزینه‌ها و پاسخ پیشنهادی آن‌ها در `story-assets/stimuli/examples.json` ثبت شده است؛ همچنان به تأیید تخصصی نیاز دارند.
+
+## ساخت ZIP تحویلی جدید
+
+برای بازتولید `MyBrainGalaxy-design-deliverables.zip` به Node.js، بستهٔ `@resvg/resvg-js`، Pillow، `arabic-reshaper` و `python-bidi` نیاز است. پس از نصب این وابستگی‌ها، از ریشهٔ مخزن `python3 design/build_delivery.py` را اجرا کنید؛ اگر بستهٔ Node به‌صورت محلی در مسیر دیگری نصب است، `NODE_PATH` را تنظیم کنید. این اسکریپت PNGهای به‌روز را در پوشهٔ موقت می‌سازد و PNGهای قبلی `design/exports/` را تغییر نمی‌دهد.
