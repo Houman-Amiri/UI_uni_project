@@ -26,20 +26,42 @@ def panel(x,y,w,h):return f'<g id="panel-{next(group_ids)}" data-component="pane
 def btn(x,y,w,label,icon='play',kind='gold'):
  colors={'gold':('url(#gold)','#ffe8a4','#8a4f23','#35254c'),'blue':('url(#blue)','#a1e6ff','#142b82','#ffffff'),'purple':('url(#purple)','#d3b8ff','#2b1d7b','#ffffff'),'dark':('#283c70','#86ace7','#101b4c','#ffffff')};fill,line,shadow,fg=colors[kind]
  if kind == 'gold':
-  surface = f'<image href="../assets/button-child-cutout.png" x="{x}" y="{y}" width="{w}" height="66" preserveAspectRatio="none"/>'
+  surface = f'<image href="../assets/button-child-cutout.png" x="{x}" y="{y}" width="{w}" height="68" preserveAspectRatio="none"/>'
   fg = '#35254c'
  else:
-  surface = rect(x,y+6,w,60,shadow,19)+rect(x,y,w,60,fill,19,line,2)
- return f'<g id="button-{icon}-{next(group_ids)}" data-component="button">{surface}{text(x+w/2-10,y+39,label,21,fg,weight=700)}{ico(icon,x+w-44,y+16,28,fg)}</g>'
+  surface = rect(x,y+4,w,64,shadow,19)+rect(x,y,w,64,fill,19,line,2)
+ return f'<g id="button-{icon}-{next(group_ids)}" data-component="button">{surface}{text(x+(w-52)/2,y+41,label,21,fg,weight=700)}{ico(icon,x+w-44,y+18,28,fg)}</g>'
 def iconbtn(x,y,ic):return rect(x,y+4,58,58,'#111a4e',18)+rect(x,y,58,58,'url(#blue)',18,'#9be2ff',2)+ico(ic,x+15,y+15,28)
-def chip(x,y,w,label,ic='star'):return rect(x,y,w,42,'#14254f',21,'#6a8bba',1.5)+ico(ic,x+w-33,y+9,22,'#ffdb70')+text(x+(w-20)/2,y+28,label,16,'#fff',weight=700)
+def chip(x,y,w,label,ic='star'):return rect(x,y,w,42,'#14254f',21,'#6a8bba',1.5)+ico(ic,x+w-33,y+9,22,'#ffdb70')+text(x+(w-44)/2,y+28,label,16,'#fff',weight=700)
+def choice_card(x,y,w,h,content,card_id,rx=22):
+ # Shared normal-state card from the component kit; content stays independently editable.
+ return (f'<g id="{card_id}" data-component="choice-card" data-state="normal">'
+  +rect(x,y+5,w,h,'#101a42',rx)
+  +rect(x,y,w,h,'#293f76',rx,'#93b1ec',2)
+  +content+'</g>')
+def settings_toggle(x,y):
+ # The whole visible 96×56 control is the target; label and thumb both signal state.
+ return (f'<g id="settings-toggle-{next(group_ids)}" data-component="settings-toggle">'
+  +rect(x,y,96,56,'#3b9b86',28,'#86ace7',2)
+  +f'<circle cx="{x+28}" cy="{y+28}" r="21" fill="#fff"/>'
+  +text(x+68,y+34,'روشن',12,'#091a18',weight=700)+'</g>')
+def settings_slider(x,y):
+ # Width fills the available row while retaining the kit’s 56px target height.
+ return (f'<g id="settings-slider-{next(group_ids)}" data-component="settings-slider">'
+  +rect(x,y,260,56,'#283c70',18,'#86ace7',2)
+  +rect(x+20,y+23,220,10,'#101831',5)
+  +rect(x+20,y+23,155,10,'#ffd36b',5)
+  +f'<circle cx="{x+175}" cy="{y+28}" r="13" fill="#fff1bf" stroke="#91632e" stroke-width="2"/></g>')
 def planet(cx,cy,r,c1,c2):return f'<g><circle cx="{cx}" cy="{cy}" r="{r+8}" fill="#70d5ff" opacity=".08"/><circle cx="{cx}" cy="{cy}" r="{r}" fill="{c1}" stroke="{c2}" stroke-width="3"/><ellipse cx="{cx}" cy="{cy}" rx="{r*1.35}" ry="{r*.34}" fill="none" stroke="{c2}" stroke-width="6" transform="rotate(-18 {cx} {cy})"/><circle cx="{cx-r*.28}" cy="{cy-r*.28}" r="{r*.13}" fill="#ffffff" opacity=".35"/></g>'
 def nav(active):
  out=rect(357,642,566,58,'#111d49',25,'#6383b6',1.5)
  for i,(label,ic) in enumerate([('خانه','home'),('نقشه','map'),('کمد','shirt'),('تنظیمات','settings')]):
-  x=795-i*139
-  if label==active:out+=rect(x-11,648,130,46,'#4d3f9a',17,'#b7a6ff',1)
-  out+=ico(ic,x+76,659,23,'#ffdb72' if label==active else '#c6d9fa')+text(x+38,677,label,16,'#fff' if label==active else '#d3dffa',weight=700)
+  x=784-i*136
+  selected=label==active
+  out+=f'<g id="nav-item-{ic}" data-component="navigation-target" data-selected="{str(selected).lower()}">'
+  out+=rect(x,643,120,56,'#285365' if selected else 'none',17,'#9bf4dc' if selected else 'none',1.5 if selected else 0)
+  if selected:out+=ico('check',x+4,664,14,'#fff',2.5)
+  out+=ico(ic,x+89,659,23,'#ffdb72' if selected else '#c6d9fa')+text(x+49,679,label,16,'#fff' if selected else '#d3dffa',weight=700)+'</g>'
  return f'<g id="bottom-navigation">{out}</g>'
 def common(title=None,sub=None,active=None):
  s='<image href="../assets/galaxy.png" x="0" y="0" width="1280" height="720" preserveAspectRatio="xMidYMid slice"/><rect width="1280" height="720" fill="#0c1032" opacity=".59"/>'
@@ -75,7 +97,7 @@ s=common('ستاره‌یاب','به تصویر نگاه کن و جواب درس
 s+=text(640,253,'کدوم یکی شبیه ستاره است؟',30,'#fff','Lalezar')+chip(885,215,175,'مرحله ۲ از ۶','star')
 for x,ic,col in [(350,'spark','#944fbb'),(575,'star','#e4a940'),(800,'help','#367fc6')]:
  s+=rect(x,305,150,145,'#101944',25,'#7596d0',2)+rect(x+8,313,134,129,'#2b4278',20,'#6589c7',1)+ico(ic,x+43,339,64,col,1.8)
-s+=text(640,492,'با دقت نگاه کن؛ می‌تونی دوباره امتحان کنی.',19,'#d6e7ff')+btn(520,512,240,'راهنمایی','help','dark')+iconbtn(1090,209,'pause')
+s+=text(640,492,'با دقت نگاه کن؛ می‌تونی دوباره امتحان کنی.',19,'#d6e7ff')+btn(520,510,240,'راهنمایی','help','dark')+iconbtn(1090,209,'pause')
 make('05-gameplay',s)
 # Pause
 a=s+rect(0,0,1280,720,'#070d28',0,extra='opacity=".72"')+panel(385,170,510,385)+ico('pause',608,204,64,'#ffdc73')+text(640,318,'بازی مکث شد',39,'#fff2c4','Lalezar')+text(640,354,'هر وقت آماده بودی، ادامه بده.',19,'#d5e3fa')+btn(515,385,250,'ادامه بازی','play','gold')+btn(515,465,250,'بازگشت به نقشه','map','dark')
@@ -95,13 +117,13 @@ s+=btn(795,520,310,'ذخیره انتخاب','check','gold');make('08-wardrobe',
 s=common('تنظیمات','بازی رو همون‌طور که دوست داری تنظیم کن.','تنظیمات')+panel(245,190,790,405)
 for y,ic,label,desc in [(222,'music','موسیقی','موسیقی پس‌زمینه'),(312,'sound','صداها','صداهای بازی'),(402,'sound','بلندی صدا','کم یا زیاد کن')]:
  s+=rect(275,y,730,72,'#223968',18,'#6b89c4',1)+ico(ic,938,y+20,30,'#a6efff')+text(917,y+31,label,20,'#fff',weight=700,anchor='end')+text(917,y+56,desc,15,'#d4e1f6',anchor='end')
- if y!=402:s+=rect(315,y+15,80,42,'#3ca58c',21,'#9bf4dc',2)+f'<circle cx="338" cy="{y+36}" r="16" fill="#fff"/>'
- else:s+=rect(315,y+30,260,12,'#111b45',6)+rect(315,y+30,185,12,'#ffcc58',6)+f'<circle cx="500" cy="{y+36}" r="13" fill="#fff1ad" stroke="#b57624" stroke-width="2"/>'
+ if y!=402:s+=settings_toggle(315,y+8)
+ else:s+=settings_slider(315,y+8)
 s+=btn(400,508,225,'بازنشانی','refresh','dark')+btn(655,508,225,'انجام شد','check','gold');make('09-settings',s)
 # creators
 s=common('سازندگان بازی','آدم‌هایی که با هم این سفر رو ساختند.','خانه')
 for x,name in [(665,'دکتر محسن دادجو'),(245,'زهرا محمدپور')]:
- s+=panel(x,195,370,155)+rect(x+242,217,102,108,'#3d4d84',22,'#a5bdf6',2)+ico('user',x+271,242,45,'#d4e5ff')+text(x+121,258,name,24,'#fff2c4','Lalezar')+text(x+121,293,'همراه بازی',16,'#dce9ff')
+ s+=panel(x,195,370,155)+text(x+185,278,name,28,'#fff2c4','Lalezar')
 for i,name in enumerate(['حنانه هنربر','زهرا حسن زاده','لیلا احمدی','فایزه علیزاده','محمدیاسین عباسی','سید هادی موسوی']):
  col=i%3;row=i//3;x=810-col*280;y=390+row*77;s+=rect(x,y,250,61,'#223662',18,'#7694ce',1.5)+ico('star',x+205,y+19,24,'#ffda6e')+text(x+105,y+40,name,18,'#fff',weight=700)
 make('10-creators',s)

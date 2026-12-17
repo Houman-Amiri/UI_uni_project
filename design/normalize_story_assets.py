@@ -43,7 +43,9 @@ for number in range(1,7):
         stem=f'{label}-'+('clean' if state=='neutral' and number in (3,5) else state)+'-transparent.png'
         p=folder/stem
         im=virtual(remove_edge_spill(Image.open(p)))
-        alpha=im.getchannel('A').point(lambda a:255 if a>=16 else 0)
+        # Low-alpha speckles left by background removal can span the source
+        # canvas; they should not determine a resident's shared crop.
+        alpha=im.getchannel('A').point(lambda a:255 if a>=32 else 0)
         bounds=union(bounds,alpha.getbbox());images[state]=(im,stem)
     assert bounds is not None
     manifest[label]={}

@@ -1,10 +1,11 @@
 """Generate static Shadowzar screens; never rewrite existing PNG exports."""
 from pathlib import Path
 import base64
+import json
 import runpy
 root=Path(__file__).resolve().parent
 lib=runpy.run_path(str(root/'generate.py'))
-rect,text,ico,panel,btn,iconbtn,nav,chip=[lib[n] for n in ('rect','text','ico','panel','btn','iconbtn','nav','chip')]
+rect,text,ico,panel,btn,iconbtn,nav,chip,choice_card=[lib[n] for n in ('rect','text','ico','panel','btn','iconbtn','nav','chip','choice_card')]
 font_specs=[('Lalezar','Lalezar-Regular.woff2',400),('Vazirmatn','Vazirmatn-Regular.woff2',400),('Vazirmatn','Vazirmatn-Bold.woff2',700)]
 fonts=''.join(f"@font-face{{font-family:{family};src:url(data:font/woff2;base64,{base64.b64encode((root/'fonts'/'woff2'/filename).read_bytes()).decode()}) format('woff2');font-weight:{weight}}}" for family,filename,weight in font_specs)
 
@@ -74,7 +75,8 @@ def task(title,subtitle,target,choices,target_label='به این نگاه کن')
     s+=chip(147,529,175,'بدون زمان','star')
     for i,n in enumerate(choices):
         x=420+i*245
-        s+=f'<g id="choice-{i+1}">'+rect(x,282,215,240,'#101a42',24)+rect(x,277,215,240,'#293f76',24,'#a2bbed',2)+asset(n,x+9,292,197,190,'160 160 192 192' if '-piece' in n else '0 0 512 512')+'</g>'
+        content=asset(n,x+9,292,197,190,'160 160 192 192' if '-piece' in n else '0 0 512 512')
+        s+=choice_card(x,277,215,240,content,f'choice-{i+1}',24)
     return s
 
 save('22-shadowzar-shadow-easy',task('شکارچی سایه‌ها','سایه به کدوم شکل می‌خوره؟','rocket-silhouette',['telescope','rocket','satellite'],'سایه رو نگاه کن'))
@@ -83,6 +85,15 @@ save('24-shadowzar-assembly',task('معمار شکل‌ها','کدوم قطعه 
 save('33-shadowzar-assembly-hard',task('معمار شکل‌ها','قطعه‌های شبیه رو با دقت بررسی کن','rocket-incomplete',['rocket-piece-rotated-90','rocket-piece','rocket-piece-rotated-180'],'شکل ناقص'))
 save('25-shadowzar-rotation-easy',task('چرخش‌بان کیهانی','همین شکل رو در جهت دیگه پیدا کن','shuttle',['rocket','shuttle-rotated-90','satellite'],'شکل رو نگاه کن'))
 save('26-shadowzar-rotation-hard',task('چرخش‌بان کیهانی','سایه و جهت شکل رو بررسی کن','shuttle-silhouette',['rocket-rotated-45','shuttle-rotated-90','satellite-rotated-45'],'سایه رو نگاه کن'))
+
+# Extra easy shadow examples; the manifest keeps target, order and key together.
+manifest=json.loads((root/'story-assets/stimuli/examples.json').read_text(encoding='utf8'))
+for example in manifest['examples']:
+    if not example.get('page'):
+        continue
+    target=Path(example['target']).stem
+    choices=[Path(name).stem for name in example['choices']]
+    save(example['page'],task('شکارچی سایه‌ها','سایه به کدوم شکل می‌خوره؟',target,choices,'سایه رو نگاه کن'))
 
 # Difficulty examples for the two remaining devices.
 for page,title,subject,device_name in [('31-shadowzar-assembly-difficulty','معمار شکل‌ها','شکل‌های متفاوت','shape'),('32-shadowzar-rotation-difficulty','چرخش‌بان کیهانی','جهت‌های متفاوت','rotation')]:
@@ -107,4 +118,4 @@ for i,(name,label) in enumerate([('shadow','سایه‌نما'),('shape','شکل
     s+=device(name,x,205,125,120)+ico('check',x+92,217,25,'#a6f4c7')+text(x+62,360,label,17,'#fff',weight=700)
 s+=text(640,412,'آفرین کاوشگر دقیق!',32,'#fff2c4','Lalezar')+btn(670,472,235,'نقشه','map','gold')+btn(385,472,235,'دوباره','refresh','dark')
 save('27-shadowzar-complete',s)
-print('Generated 17 Shadowzar SVG screens; no PNG exports written.')
+print('Generated 19 Shadowzar SVG screens; no PNG exports written.')

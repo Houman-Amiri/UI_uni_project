@@ -74,6 +74,32 @@
         "satellite-rotated-45.png"
       ],
       "correct": "shuttle-rotated-90.png"
+    },
+    {
+      "id": "shadow-easy-telescope",
+      "mission": "شکارچی سایه‌ها",
+      "level": "آسان",
+      "target": "telescope-silhouette.png",
+      "choices": [
+        "rocket.png",
+        "telescope.png",
+        "satellite.png"
+      ],
+      "correct": "telescope.png",
+      "page": "49-shadowzar-shadow-easy-telescope"
+    },
+    {
+      "id": "shadow-easy-satellite",
+      "mission": "شکارچی سایه‌ها",
+      "level": "آسان",
+      "target": "satellite-silhouette.png",
+      "choices": [
+        "satellite.png",
+        "rocket.png",
+        "telescope.png"
+      ],
+      "correct": "satellite.png",
+      "page": "50-shadowzar-shadow-easy-satellite"
     }
   ]
 }
