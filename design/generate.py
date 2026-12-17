@@ -16,6 +16,10 @@ def text(x,y,s,size=24,color='#f7f6ff',font='Vazirmatn',weight=400,anchor='middl
   key = f'{font}|{weight}|{size}|{s}'
   x -= text_metrics[key] / 2
   anchor = 'middle'
+ # A trailing RTL mark binds sentence punctuation to the end of the RTL run,
+ # without changing the stored wording or replacing editable text with paths.
+ if s.endswith(('.', '!', '?', '؟', '…')):
+  s += '\u200f'
  return f'<text x="{x}" y="{y}" fill="{color}" font-family="{font}" font-size="{size}" font-weight="{weight}" text-anchor="{anchor}" direction="rtl" unicode-bidi="plaintext" {extra}>{html.escape(s)}</text>'
 def ico(name,x,y,size=28,color='#ffffff',sw=2):
  art = {'home':'home','map':'map','settings':'settings','star':'star','shirt':'shirt'}
@@ -30,9 +34,12 @@ def btn(x,y,w,label,icon='play',kind='gold'):
   fg = '#35254c'
  else:
   surface = rect(x,y+4,w,64,shadow,19)+rect(x,y,w,64,fill,19,line,2)
- return f'<g id="button-{icon}-{next(group_ids)}" data-component="button">{surface}{text(x+(w-52)/2,y+41,label,21,fg,weight=700)}{ico(icon,x+w-44,y+18,28,fg)}</g>'
+ label_y=y+(38 if kind=='gold' else 37)
+ icon_y=y+(20 if kind=='gold' else 18)
+ return f'<g id="button-{icon}-{next(group_ids)}" data-component="button">{surface}{text(x+w/2,label_y,label,21,fg,weight=700)}{ico(icon,x+w-44,icon_y,28,fg)}</g>'
 def iconbtn(x,y,ic):return rect(x,y+4,58,58,'#111a4e',18)+rect(x,y,58,58,'url(#blue)',18,'#9be2ff',2)+ico(ic,x+15,y+15,28)
-def chip(x,y,w,label,ic='star'):return rect(x,y,w,42,'#14254f',21,'#6a8bba',1.5)+ico(ic,x+w-33,y+9,22,'#ffdb70')+text(x+(w-44)/2,y+28,label,16,'#fff',weight=700)
+def chip(x,y,w,label,ic='star'):
+ return f'<g id="chip-{next(group_ids)}" data-component="chip">'+rect(x,y,w,42,'#14254f',21,'#6a8bba',1.5)+ico(ic,x+w-33,y+12,22,'#ffdb70')+text(x+(w-44)/2,y+28,label,16,'#fff',weight=700)+'</g>'
 def choice_card(x,y,w,h,content,card_id,rx=22):
  # Shared normal-state card from the component kit; content stays independently editable.
  return (f'<g id="{card_id}" data-component="choice-card" data-state="normal">'
@@ -61,7 +68,9 @@ def nav(active):
   out+=f'<g id="nav-item-{ic}" data-component="navigation-target" data-selected="{str(selected).lower()}">'
   out+=rect(x,643,120,56,'#285365' if selected else 'none',17,'#9bf4dc' if selected else 'none',1.5 if selected else 0)
   if selected:out+=ico('check',x+4,664,14,'#fff',2.5)
-  out+=ico(ic,x+89,659,23,'#ffdb72' if selected else '#c6d9fa')+text(x+49,679,label,16,'#fff' if selected else '#d3dffa',weight=700)+'</g>'
+  # Baselines are optically adjusted for Persian glyph ascenders/descenders.
+  baseline={'home':676,'map':676,'shirt':676,'settings':674}[ic]
+  out+=ico(ic,x+89,659,23,'#ffdb72' if selected else '#c6d9fa')+text(x+49,baseline,label,16,'#fff' if selected else '#d3dffa',weight=700)+'</g>'
  return f'<g id="bottom-navigation">{out}</g>'
 def common(title=None,sub=None,active=None):
  s='<image href="../assets/galaxy.png" x="0" y="0" width="1280" height="720" preserveAspectRatio="xMidYMid slice"/><rect width="1280" height="720" fill="#0c1032" opacity=".59"/>'

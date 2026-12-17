@@ -14,7 +14,7 @@ import json, os, shutil, subprocess
 
 root=Path(__file__).resolve().parent
 repo=root.parent
-output=repo/'MyBrainGalaxy-design-deliverables.zip'
+output=Path(os.environ.get('DELIVERY_OUTPUT', repo/'MyBrainGalaxy-design-deliverables.zip'))
 ns='{http://www.w3.org/2000/svg}'
 
 def load_sheet(name):
